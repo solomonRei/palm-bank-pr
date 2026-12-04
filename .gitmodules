@@ -1,0 +1,8 @@
+[submodule "palm-bank-be"]
+	path = palm-bank-be
+	url = https://github.com/solomonRei/palm-bank-be.git
+	branch = main
+[submodule "palm-bank-fe"]
+	path = palm-bank-fe
+	url = https://github.com/solomonRei/palm-bank-fe.git
+	branch = main
