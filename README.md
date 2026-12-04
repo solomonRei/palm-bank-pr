@@ -2,37 +2,37 @@
 
 **Sistem de verificare și simulare a transferurilor de active financiare**
 
-Учебный проект по дисциплине *Tehnici de proiectare a produselor software*. Автор: Smelov Eduard.
+University project for the course *Tehnici de proiectare a produselor software*. Author: Smelov Eduard.
 
-Система моделирует работу бэк-офиса брокера. Оператор рассматривает заявки на перевод денег
-и ценных бумаг между счетами. Система проверяет заявку по набору правил, объясняет решение
-(`ELIGIBLE` / `INELIGIBLE` со списком причин) и выполняет **условный** перевод на тестовых данных.
-Реальных платежей нет; счета, клиенты и бумаги вымышлены.
+The system models the back office of a broker. An operator reviews requests to transfer cash
+and securities between accounts. The system checks each request against a set of rules, explains
+the decision (`ELIGIBLE` / `INELIGIBLE` with a list of reasons) and performs a **simulated**
+transfer on test data. No real payments are made; accounts, clients and securities are fictional.
 
-## Репозитории
+## Repositories
 
-Проект разделён на два репозитория. Здесь они подключены как git-подмодули:
+The project is split into two repositories. They are linked here as git submodules:
 
-| Папка | Репозиторий | Что внутри |
+| Folder | Repository | Contents |
 |---|---|---|
-| [`palm-bank-be`](https://github.com/solomonRei/palm-bank-be) | backend | Java 17, Spring Boot 3.3, многомодульный Maven: монолит, микросервисы IAM, EsPortfolio, Eligibility, Alert, модули `domain` и `messaging`, Docker Compose, UML, отчёт, Postman-коллекция |
-| [`palm-bank-fe`](https://github.com/solomonRei/palm-bank-fe) | frontend | веб-консоль на React 19, Vite, TypeScript, Tailwind, TanStack; языки EN, RO, RU |
+| [`palm-bank-be`](https://github.com/solomonRei/palm-bank-be) | backend | Java 17, Spring Boot 3.3, multi-module Maven: the monolith, the IAM, EsPortfolio, Eligibility and Alert microservices, the `domain` and `messaging` modules, Docker Compose, UML, the report, a Postman collection |
+| [`palm-bank-fe`](https://github.com/solomonRei/palm-bank-fe) | frontend | web console built with React 19, Vite, TypeScript, Tailwind, TanStack; languages EN, RO, RU |
 
-Клонировать всё сразу:
+Clone everything at once:
 
 ```bash
 git clone --recurse-submodules https://github.com/solomonRei/palm-bank-pr.git
 ```
 
-Если репозиторий уже склонирован без подмодулей:
+If the repository is already cloned without submodules:
 
 ```bash
 git submodule update --init
 ```
 
-## Запуск
+## Running
 
-Нужны Docker, JDK 17+ и Node 22.
+You need Docker, JDK 17+ and Node 22.
 
 ```bash
 cd palm-bank-be
@@ -45,29 +45,29 @@ cd palm-bank-fe
 npm install && npm run dev
 ```
 
-- Веб-консоль: <http://localhost:5173>
-- Swagger монолита: <http://localhost:8080/swagger-ui.html>
-- Только монолит, без Docker: `java -jar jar/target/palm-transactions.jar` (после `./mvnw package` в `palm-bank-be`)
+- Web console: <http://localhost:5173>
+- Monolith Swagger UI: <http://localhost:8080/swagger-ui.html>
+- Monolith only, without Docker: `java -jar jar/target/palm-transactions.jar` (after `./mvnw package` in `palm-bank-be`)
 
-## Паттерны проектирования
+## Design patterns
 
-В коде 13 паттернов: 11 из каталога GoF и 2 интеграционных.
+The code uses 13 patterns: 11 from the GoF catalog and 2 integration patterns.
 
-| Категория | Паттерн | Где реализован |
+| Category | Pattern | Where it is implemented |
 |---|---|---|
-| Порождающие | Builder | `EligibilityResult.Builder` — результат проверки создаётся только после `build()` |
-| | Factory Method | `TransferWorkflowCreator` — подкласс выбирает процессор для типа актива |
-| | Prototype | `TransferTemplate.copy()` — копия шаблона перевода с `id = null` |
-| Структурные | Adapter | `DemoExternalAccountAdapter` — внешний источник счетов под порт `AccountDataPort` |
-| | Decorator | `AccountMetricsDecorator` — метрики вокруг любого источника счетов |
-| | Facade | `TransferEligibilityFacade` — загрузка перевода, правила и событие в одном вызове |
-| Поведенческие | Chain of Responsibility | `RuleHandler` — цепочка правил, `RulesConfig` связывает звенья |
-| | Template Method | `RuleHandler.handle()` — фиксированный порядок шагов, правило пишет только `check()` |
-| | Strategy | `SecurityEligibilityStrategy`, `CashEligibilityStrategy` — проверка по типу актива |
-| | State | `OrderStatus` — граф допустимых переходов заказа |
-| | Observer | `TransferEventPublisher` — история статусов и аудит пишут слушатели |
-| Интеграционные | Transactional Outbox | `OutboxRelay` — сообщение пишется в БД в той же транзакции |
-| | Idempotent Consumer | `InboxGuard` — повторная доставка из RabbitMQ пропускается |
+| Creational | Builder | `EligibilityResult.Builder` — a check result exists only after `build()` validates it |
+| | Factory Method | `TransferWorkflowCreator` — a subclass picks the processor for the asset type |
+| | Prototype | `TransferTemplate.copy()` — a copy of a transfer template with `id = null` |
+| Structural | Adapter | `DemoExternalAccountAdapter` — an external account source behind the `AccountDataPort` port |
+| | Decorator | `AccountMetricsDecorator` — metrics around any account source |
+| | Facade | `TransferEligibilityFacade` — loading the transfer, running the rules and publishing the event in one call |
+| Behavioral | Chain of Responsibility | `RuleHandler` — a chain of rules; `RulesConfig` links the handlers |
+| | Template Method | `RuleHandler.handle()` — a fixed order of steps; a rule implements only `check()` |
+| | Strategy | `SecurityEligibilityStrategy`, `CashEligibilityStrategy` — checks by asset type |
+| | State | `OrderStatus` — the graph of allowed order transitions |
+| | Observer | `TransferEventPublisher` — status history and audit are written by listeners |
+| Integration | Transactional Outbox | `OutboxRelay` — the message is stored in the database in the same transaction |
+| | Idempotent Consumer | `InboxGuard` — a repeated delivery from RabbitMQ is skipped |
 
-Подробно: README и `docs/UML.md` в [`palm-bank-be`](https://github.com/solomonRei/palm-bank-be),
-отчёт — в `docs/report/` там же.
+Details: the README and `docs/UML.md` in [`palm-bank-be`](https://github.com/solomonRei/palm-bank-be);
+the report is in `docs/report/` in the same repository.
